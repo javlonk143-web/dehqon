@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dehon Agro_centr: hosil barakasi, tabiat kuchi</title>
+<meta name="description" content="Dehon Agro_centr — sifatli mineral oʻgʻitlar, urugʻlar, oʻsimliklarni himoya qilish vositalari va professional agronomik maslahatlar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+{
+  const W = innerWidth - 6, H = innerHeight - 6, r = document.documentElement, t = W < H * 1.05, s = !t && H < 520;
+  r.style.setProperty('--u', (t ? Math.min(W / 384, H / 838, 1.7) : s ? H / 600 : Math.min(W / 1434, H / 894)) + 'px');
+  r.classList.toggle('tall', t);
+  r.classList.toggle('short', s);
+}
+</script>
+<style>
+:root{
+  --ink:#14281E;
+  --button:#1E6B43;
+  --soft:#365244;
+  --u:1px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#fff}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;touch-action:none}
+a,button{color:inherit;font:inherit;text-decoration:none;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* Asosiy sahna va agro-yashil gradient */
+.stage{
+  position:fixed;
+  inset:3px;
+  --r:44;
+  overflow:hidden;
+  background:linear-gradient(118deg,#DCE8DD 0%,#C8DACB 32%,#A2C1AA 66%,#85AE92 100%);
+}
+.stage::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:4;
+  border-radius:calc(var(--r)*var(--u));
+  box-shadow:0 0 0 80px #fff;
+  pointer-events:none;
+}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+
+.fade{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.scene.on .fade,[data-ui=nav],[data-ui=start]{opacity:1;transform:none}
+[data-ui=nav],[data-ui=start]{animation:show .45s ease-out both}
+@keyframes show{from{opacity:0}to{opacity:1}}
+
+/* Navigatsiya */
+.nav{position:absolute;z-index:5;inset:0 0 auto;height:calc(100*var(--u));pointer-events:none}
+.nav>*{position:absolute;pointer-events:auto}
+.logo{left:calc(50*var(--u));top:calc(28*var(--u));font-size:calc(33*var(--u));line-height:1.2;font-weight:600;letter-spacing:-.04em}
+.logo span{color:var(--button);font-weight:500}
+.links{left:50%;top:calc(36*var(--u));transform:translateX(-50%);display:flex;gap:calc(44*var(--u));font-size:max(12px,calc(20*var(--u)));line-height:1.35;letter-spacing:-.025em}
+.links button{padding:0;position:relative;min-height:24px;transition:opacity .25s}
+.links button:hover,.links button[aria-current="true"]{opacity:.6}
+.links button[aria-current="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--ink);border-radius:2px}
+.start{right:calc(109*var(--u));top:calc(28*var(--u));height:max(28px,calc(44*var(--u)));padding:0 calc(26*var(--u));border-radius:99px;background:#fff;display:flex;align-items:center;font-size:max(11px,calc(19*var(--u)));font-weight:500;letter-spacing:-.02em;white-space:nowrap;transition:background .25s,color .25s}
+.menu{right:calc(41*var(--u));top:calc(28*var(--u));width:max(28px,calc(45*var(--u)));height:max(28px,calc(44*var(--u)));border-radius:50%;background:#fff;display:grid;place-items:center;transition:background .25s,color .25s}
+.menu svg{width:44%}
+.start:hover,.menu:hover{background:var(--ink);color:#fff}
+.panel{right:calc(41*var(--u));top:calc(28*var(--u) + max(28px,calc(44*var(--u))) + 8px);width:max(200px,calc(240*var(--u)));padding:8px;border-radius:20px;background:#fff;display:grid;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility .25s;box-shadow:0 16px 40px rgba(20,40,30,.12)}
+.panel.open{opacity:1;visibility:visible;transform:none}
+.panel button{text-align:left;padding:11px 14px;border-radius:13px;font-size:15px;letter-spacing:-.02em}
+.panel button:hover,.panel [aria-current=true]{background:#E5EFE8;font-weight:500}
+
+/* Sahnalar */
+.scene{position:absolute;inset:0;z-index:2;visibility:hidden;pointer-events:none;transition:visibility .6s}
+.scene.on{visibility:visible}
+.scene a,.scene button{pointer-events:auto}
+
+.block{position:absolute;bottom:-1px;width:calc(840*var(--u));height:calc(420*var(--u));overflow:visible;fill:#fff;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.r .block{right:-1px;transform:translateY(40px)}
+.l .block{left:-1px;transform:scaleX(-1) translateY(40px)}
+.scene.on .r .block,.scene.on.r .block{transform:translateY(0)}
+.scene.on .l .block,.scene.on.l .block{transform:scaleX(-1) translateY(0)}
+
+.photo{position:absolute;width:calc(346*var(--u));height:calc(197*var(--u));top:calc(108*var(--u));transition-delay:.12s}
+.photo img{width:100%;height:100%;object-fit:cover;border-radius:calc(27*var(--u));display:block;box-shadow:0 18px 36px rgba(20,40,30,.14)}
+.play{position:absolute;top:calc(8*var(--u));right:calc(9*var(--u));width:max(24px,calc(38*var(--u)));height:max(24px,calc(38*var(--u)));border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:transform .25s}
+.play:hover{transform:scale(1.1)}
+.play svg{width:42%;fill:currentColor}
+.play .ps{display:none}
+.playing .play .ps{display:block}
+.playing .play .pl{display:none}
+.cap{position:absolute;top:calc(100% + 11*var(--u));white-space:nowrap;font-size:max(11px,calc(18*var(--u)));line-height:1.35;letter-spacing:-.025em}
+
+.glass{
+  position:absolute;
+  width:calc(371*var(--u));
+  border-radius:calc(25*var(--u));
+  background:rgba(218,233,221,.36);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.copy{top:calc(354*var(--u));padding:calc(20*var(--u)) calc(22*var(--u)) calc(23*var(--u)) calc(28*var(--u));transition-delay:.2s}
+.copy h3{font-size:calc(30*var(--u));line-height:1.22;font-weight:500;letter-spacing:-.04em}
+.copy p{margin-top:calc(7*var(--u));font-size:max(11px,calc(17.5*var(--u)));line-height:1.47;letter-spacing:-.02em;color:var(--soft)}
+.copy span{display:block}
+
+.r .photo{right:calc(38*var(--u))}.r .cap{right:calc(11*var(--u))}.r .glass{right:calc(24*var(--u))}
+.l .photo{left:calc(38*var(--u))}.l .cap{left:calc(11*var(--u))}.l .glass{left:calc(24*var(--u))}
+
+.tag{position:absolute;bottom:calc(292*var(--u));height:calc(37*var(--u));padding:0 calc(24*var(--u));border-radius:99px;border:1.5px solid var(--ink);display:flex;align-items:center;font-size:max(11px,calc(19*var(--u)));letter-spacing:-.025em;white-space:nowrap;transition-delay:.18s}
+.head{position:absolute;bottom:calc(74*var(--u));font-weight:500;font-size:calc(88*var(--u));line-height:calc(86*var(--u));letter-spacing:-.055em;white-space:nowrap}
+.line{display:block;overflow:hidden;padding:0 .07em .2em;margin:0 -.07em -.2em}
+.line>span{display:block;transform:translateY(125%);transition:transform .85s cubic-bezier(.16,1,.3,1)}
+.scene.on .line>span{transform:translateY(0)}
+.scene.on .line+.line>span{transition-delay:.08s}
+
+.cta{
+  position:absolute;
+  bottom:calc(43*var(--u));
+  height:max(32px,calc(53*var(--u)));
+  padding:0 calc(33*var(--u));
+  border-radius:99px;
+  background:var(--button);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  font-size:max(12px,calc(20.5*var(--u)));
+  font-weight:500;
+  letter-spacing:-.02em;
+  white-space:nowrap;
+  clip-path:inset(0 100% 0 0 round 99px);
+  transition:clip-path .75s cubic-bezier(.22,1,.36,1) .2s,background .25s;
+}
+.scene.on .cta{clip-path:inset(0 0% 0 0 round 99px)}
+.cta:hover{background:var(--ink)}
+
+.r .tag{right:calc(37*var(--u))}.r .head{right:calc(30*var(--u));text-align:right}.r .cta{right:calc(540*var(--u))}
+.l .tag{left:calc(37*var(--u))}.l .head{left:calc(34*var(--u))}.l .cta{left:calc(540*var(--u))}
+
+.signals{top:calc(108*var(--u));padding:calc(20*var(--u)) calc(26*var(--u)) calc(18*var(--u)) calc(30*var(--u));transition-delay:.12s}
+.signals h3{font-size:max(11px,calc(17*var(--u)));font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:.5em}
+.signals h3::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--button)}
+.row{display:grid;grid-template-columns:1fr calc(150*var(--u));align-items:center;margin-top:calc(9*var(--u))}
+.row b{display:block;font-size:calc(34*var(--u));line-height:1.1;font-weight:500;letter-spacing:-.045em}
+.row small{font-size:max(11px,calc(15.5*var(--u)));line-height:1.3;letter-spacing:-.02em;color:var(--soft);white-space:nowrap}
+.row svg{width:100%;height:calc(44*var(--u));overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.row+.row svg{stroke:var(--button)}
+
+.r .stats{right:auto;left:calc(38*var(--u));bottom:calc(43*var(--u));width:calc(390*var(--u));display:grid;grid-template-columns:repeat(3,1fr);padding:calc(17*var(--u)) calc(24*var(--u));transition-delay:.28s}
+.stats b{display:block;font-size:calc(30*var(--u));line-height:1.15;font-weight:500;letter-spacing:-.045em}
+.stats small{font-size:max(11px,calc(15*var(--u)));letter-spacing:-.02em;color:var(--soft);white-space:nowrap}
+#three .copy{top:calc(330*var(--u))}
+
+/* Aloqa oynasi (Modal) */
+.modal{
+  position:fixed;inset:0;z-index:20;
+  background:rgba(20,40,30,.42);backdrop-filter:blur(8px);
+  display:grid;place-items:center;padding:16px;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;
+}
+.modal.open{opacity:1;visibility:visible}
+.modal-card{
+  width:min(420px,100%);background:#fff;border-radius:28px;padding:28px;
+  color:var(--ink);box-shadow:0 24px 60px rgba(20,40,30,.2);
+  transform:translateY(12px);transition:transform .25s;
+}
+.modal.open .modal-card{transform:none}
+.modal-card h4{font-size:24px;font-weight:600;letter-spacing:-.03em;margin-bottom:6px}
+.modal-card p{font-size:14px;color:var(--soft);margin-bottom:18px;line-height:1.45}
+.modal-card input{
+  width:100%;height:46px;border-radius:14px;border:1.5px solid #CFE0D4;
+  padding:0 14px;font:inherit;font-size:15px;margin-bottom:12px;outline:none;
+}
+.modal-card input:focus{border-color:var(--button)}
+.modal-actions{display:flex;gap:10px;margin-top:6px}
+.btn-primary{flex:1;height:46px;border-radius:99px;background:var(--button);color:#fff;font-weight:500;font-size:15px}
+.btn-primary:hover{background:var(--ink)}
+.btn-ghost{height:46px;padding:0 20px;border-radius:99px;background:#EEF4F0;color:var(--ink);font-size:15px}
+
+/* Mobil va planshetlar */
+.tall .stage{--r:28}
+.tall .links{display:none}
+.tall .logo{left:calc(20*var(--u));top:calc(18*var(--u));font-size:calc(24*var(--u))}
+.tall .start{right:calc(16*var(--u) + max(30px,36*var(--u)) + 8*var(--u));top:calc(17*var(--u));height:max(30px,calc(36*var(--u)));padding:0 calc(16*var(--u));font-size:max(12px,calc(14*var(--u)))}
+.tall .menu{right:calc(16*var(--u));top:calc(17*var(--u));width:max(30px,calc(36*var(--u)));height:max(30px,calc(36*var(--u)))}
+.tall .panel{right:calc(16*var(--u));top:calc(20*var(--u) + max(30px,36*var(--u)) + 5px)}
+.tall .photo{top:auto;bottom:calc(306*var(--u));width:calc(112*var(--u));height:calc(88*var(--u))}
+.tall .photo img{border-radius:calc(18*var(--u))}
+.tall .play{top:calc(6*var(--u));right:calc(6*var(--u));width:max(24px,calc(28*var(--u)));height:max(24px,calc(28*var(--u)))}
+.tall .cap{display:none}
+.tall .glass{border-radius:calc(18*var(--u))}
+.tall .copy,.tall #three .copy{top:auto;bottom:calc(306*var(--u));width:calc(234*var(--u));height:calc(88*var(--u));padding:0 calc(14*var(--u));display:flex;flex-direction:column;justify-content:center}
+.tall .copy h3{font-size:calc(16*var(--u))}
+.tall .copy p{font-size:max(11px,calc(12*var(--u)));line-height:1.3;margin-top:calc(3*var(--u))}
+.tall .r .photo{right:auto;left:calc(100% - 370*var(--u))}.tall .r .glass{right:calc(14*var(--u))}
+.tall .l .photo{left:auto;right:calc(100% - 370*var(--u))}.tall .l .glass{left:calc(14*var(--u))}
+.tall .stats,.tall #three .copy{display:none}
+.tall .signals{top:auto;bottom:calc(306*var(--u));width:calc(356*var(--u));height:calc(88*var(--u));padding:calc(10*var(--u)) calc(14*var(--u));display:grid;grid-template-columns:1fr 1fr;column-gap:calc(16*var(--u))}
+.tall .signals h3{grid-column:1/-1;font-size:max(11px,calc(12*var(--u)))}
+.tall .row{margin:0;grid-template-columns:auto 1fr;gap:calc(8*var(--u))}
+.tall .row b{font-size:calc(21*var(--u))}.tall .row small{font-size:max(11px,calc(10.5*var(--u)))}.tall .row svg{height:calc(24*var(--u))}
+.tall .tag{bottom:calc(238*var(--u));height:calc(29*var(--u));padding:0 calc(15*var(--u));font-size:max(11px,calc(13.5*var(--u)));border-width:1.2px}
+.tall .head{font-size:calc(52*var(--u));line-height:calc(50*var(--u));bottom:calc(96*var(--u))}
+.tall .cta{height:max(34px,calc(46*var(--u)));bottom:calc(26*var(--u));font-size:max(13px,calc(16*var(--u)));padding:0 calc(26*var(--u))}
+.tall .r .tag,.tall .r .head,.tall .r .cta{right:calc(20*var(--u))}
+.tall .l .tag,.tall .l .head,.tall .l .cta{left:calc(20*var(--u))}
+
+.short .copy,.short .stats,.short .cap{display:none}
+.short .photo{width:calc(230*var(--u));height:calc(104*var(--u));top:calc(86*var(--u))}
+.short .signals{top:calc(82*var(--u));padding:calc(10*var(--u)) calc(20*var(--u));width:calc(330*var(--u))}
+.short .signals h3{display:none}.short .row{margin:0}.short .row b{font-size:calc(26*var(--u))}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="logo fade" data-ui="nav" href="#one" data-go="0">Dehon <span>Agro_centr</span></a>
+    <nav class="links fade" data-ui="nav" aria-label="Asosiy menyu">
+      <button data-go="0" aria-current="true">Oʻgʻitlar</button>
+      <button data-go="1">Urugʻlar</button>
+      <button data-go="2">Agronomiya</button>
+    </nav>
+    <button class="start fade" data-ui="start" id="openModal">Buyurtma berish</button>
+    <button class="menu fade" data-ui="start" aria-label="Menyu" aria-expanded="false" aria-controls="panel">
+      <svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 4.2h15M2 9.8h15"/></svg>
+    </button>
+    <div class="panel" id="panel">
+      <button data-go="0" aria-current="true">Oʻgʻitlar</button>
+      <button data-go="1">Urugʻlar</button>
+      <button data-go="2">Agronomiya</button>
+    </div>
+  </header>
+
+  <!-- 1-sahna: O'g'itlar va oziqlantirish -->
+  <section class="scene r on" id="one" aria-label="Oʻgʻitlar">
+    <svg class="block" viewBox="0 0 840 420" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M840 0v420H0c120 0 185-95 245-190C305 135 370 65 495 52c140-15 245-52 345-52z"/>
+    </svg>
+    <figure class="photo fade" data-ui="card1">
+      <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85" alt="Yashil ekin maydoni va unumdor tuproq">
+      <button class="play" aria-label="Barcha boʻlimlarni avtomatik koʻrish">
+        <svg class="pl" viewBox="0 0 12 12"><path d="M3 1.2v9.6L11 6z"/></svg>
+        <svg class="ps" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+      </button>
+      <figcaption class="cap">Tuproq unumdorligi — moʻl hosil asosi</figcaption>
+    </figure>
+    <article class="glass copy fade" data-ui="card2">
+      <h3>Sifatli oziqlantirish</h3>
+      <p><span>Sertifikatlangan mineral va organik oʻgʻitlar.</span><span>Har bir ekin turi uchun muvozanatli tarkib.</span></p>
+    </article>
+    <span class="tag fade" data-ui="tag">Mineral oʻgʻitlar</span>
+    <h1 class="head">
+      <span class="line"><span>Hosil barakasi,</span></span>
+      <span class="line"><span>tabiat kuchi.</span></span>
+    </h1>
+    <button class="cta" data-cta>Katalogni olish</button>
+  </section>
+
+  <!-- 2-sahna: Urug'lar va himoya -->
+  <section class="scene l" id="two" aria-label="Urugʻlar">
+    <svg class="block" viewBox="0 0 840 420" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M840 0v420H0c120 0 185-95 245-190C305 135 370 65 495 52c140-15 245-52 345-52z"/>
+    </svg>
+    <figure class="photo fade" data-ui="card1">
+      <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=900&q=85" alt="Yangi unib chiqqan yosh nihollar">
+      <button class="play" aria-label="Barcha boʻlimlarni avtomatik koʻrish">
+        <svg class="pl" viewBox="0 0 12 12"><path d="M3 1.2v9.6L11 6z"/></svg>
+        <svg class="ps" viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+      </button>
+      <figcaption class="cap">Yuqori unuvchanlikka ega sara urugʻlar</figcaption>
+    </figure>
+    <article class="glass copy fade" data-ui="card2">
+      <h3>Ishonchli himoya</h3>
+      <p><span>Gibrid urugʻlar va zamonaviy pestitsidlar.</span><span>Kasallik hamda zararkunandalarga qarshi samarali yechim.</span></p>
+    </article>
+    <span class="tag fade" data-ui="tag">Urugʻ va himoya</span>
+    <h2 class="head">
+      <span class="line"><span>Sifatli urugʻ,</span></span>
+      <span class="line"><span>mustahkam nihol.</span></span>
+    </h2>
+    <button class="cta" data-cta>Narxlarni koʻrish</button>
+  </section>
+
+  <!-- 3-sahna: Agronomik maslahat va statistika -->
+  <section class="scene r" id="three" aria-label="Agronomiya">
+    <svg class="block" viewBox="0 0 840 420" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M840 0v420H0c120 0 185-95 245-190C305 135 370 65 495 52c140-15 245-52 345-52z"/>
+    </svg>
+    <article class="glass signals fade" data-ui="card1">
+      <h3>Mavsumiy samaradorlik</h3>
+      <div class="row">
+        <div><b>98%</b><small>urugʻ unuvchanligi</small></div>
+        <svg viewBox="0 0 150 44" preserveAspectRatio="none"><path data-wave="0" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+      <div class="row">
+        <div><b>+35%</b><small>hosildorlik oʻsishi</small></div>
+        <svg viewBox="0 0 150 44" preserveAspectRatio="none"><path data-wave="1" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+    </article>
+    <article class="glass copy fade" data-ui="card2">
+      <h3>Dehon bilan birga</h3>
+      <p><span>Tajribali agronomlarimiz dalangiz uchun</span><span>eng toʻgʻri parvarish rejasini tuzib beradi.</span></p>
+    </article>
+    <article class="glass stats fade" data-ui="card3">
+      <div><b>500+</b><small>mahsulot turi</small></div>
+      <div><b>12 yil</b><small>tajriba</small></div>
+      <div><b>24/7</b><small>agronom yordami</small></div>
+    </article>
+    <span class="tag fade" data-ui="tag">Agro maslahat</span>
+    <h2 class="head">
+      <span class="line"><span>Aniq hisob,</span></span>
+      <span class="line"><span>yuqori daromad.</span></span>
+    </h2>
+    <button class="cta" data-cta>Bogʻlanish</button>
+  </section>
+</main>
+
+<!-- Buyurtma va maslahat modali -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-card">
+    <h4>Dehon Agro_centr</h4>
+    <p>Telefon raqamingizni qoldiring — agronomimiz siz bilan bogʻlanib, kerakli mahsulotlar va narxlar boʻyicha maʼlumot beradi.</p>
+    <form id="leadForm">
+      <input type="text" placeholder="Ismingiz" required>
+      <input type="tel" placeholder="+998 90 123 45 67" required>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="closeModal">Yopish</button>
+        <button type="submit" class="btn-primary">Yuborish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  // 1. O'lchamlarni ekran o'zgarganda qayta hisoblash
+  const updateSize = () => {
+    const W = innerWidth - 6, H = innerHeight - 6, r = document.documentElement;
+    const t = W < H * 1.05, s = !t && H < 520;
+    r.style.setProperty('--u', (t ? Math.min(W / 384, H / 838, 1.7) : s ? H / 600 : Math.min(W / 1434, H / 894)) + 'px');
+    r.classList.toggle('tall', t);
+    r.classList.toggle('short', s);
+  };
+  addEventListener('resize', updateSize);
+
+  // 2. Sahnalar orasida almashish
+  const scenes = [...document.querySelectorAll('.scene')];
+  const navBtns = [...document.querySelectorAll('[data-go]')];
+  const panel = document.getElementById('panel');
+  const menuBtn = document.querySelector('.menu');
+  const playBtns = [...document.querySelectorAll('.play')];
+  let current = 0;
+  let timer = null;
+
+  const goTo = (idx) => {
+    current = (idx + scenes.length) % scenes.length;
+    scenes.forEach((sc, i) => sc.classList.toggle('on', i === current));
+    navBtns.forEach(b => b.setAttribute('aria-current', Number(b.dataset.go) === current ? 'true' : 'false'));
+    panel.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  navBtns.forEach(btn => btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    goTo(Number(btn.dataset.go));
+  }));
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = panel.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  // Skroll va klaviatura bilan sahnalarni boshqarish
+  let wheelLock = false;
+  addEventListener('wheel', (e) => {
+    if (wheelLock || document.getElementById('modal').classList.contains('open')) return;
+    if (Math.abs(e.deltaY) > 25) {
+      wheelLock = true;
+      goTo(current + (e.deltaY > 0 ? 1 : -1));
+      setTimeout(() => wheelLock = false, 650);
+    }
+  }, { passive: true });
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') goTo(current + 1);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') goTo(current - 1);
+  });
+
+  // Avtomatik slayd-shou (Play tugmasi)
+  const toggleAuto = () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      document.body.classList.remove('playing');
+    } else {
+      document.body.classList.add('playing');
+      timer = setInterval(() => goTo(current + 1), 4500);
+    }
+  };
+  playBtns.forEach(b => b.addEventListener('click', toggleAuto));
+
+  // 3. Modal oyna
+  const modal = document.getElementById('modal');
+  const openModal = () => { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); };
+  const closeModal = () => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); };
+
+  document.getElementById('openModal').addEventListener('click', openModal);
+  document.querySelectorAll('[data-cta]').forEach(b => b.addEventListener('click', openModal));
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.getElementById('leadForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    alert('Rahmat! Dehon Agro_centr mutaxassisi tez orada siz bilan bogʻlanadi.');
+    e.target.reset();
+    closeModal();
+  });
+
+  // 4. SVG to'lqin chiziqlari animatsiyasi (3-sahna)
+  const waves = [...document.querySelectorAll('[data-wave]')];
+  const drawWaves = (t) => {
+    waves.forEach((p, idx) => {
+      const freq = idx === 0 ? 0.045 : 0.08;
+      const amp = idx === 0 ? 12 : 9;
+      let d = 'M 0 22';
+      for (let x = 0; x <= 150; x += 6) {
+        const y = 22 + Math.sin(x * freq + t * (idx === 0 ? 1.8 : 2.5)) * amp;
+        d += ` L ${x} ${y.toFixed(1)}`;
+      }
+      p.setAttribute('d', d);
+    });
+  };
+
+  // 5. Zarrachali (Particle) 3D sfera animatsiyasi — yengil Canvas 2D
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let cw, ch, dpr;
+  const COUNT = 420;
+  const particles = Array.from({ length: COUNT }, (_, i) => {
+    const phi = Math.acos(1 - 2 * (i + 0.5) / COUNT);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    return {
+      phi, theta,
+      r: 0.78 + Math.random() * 0.34,
+      size: 1.1 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2
+    };
+  });
+
+  const resizeCanvas = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    cw = canvas.clientWidth;
+    ch = canvas.clientHeight;
+    canvas.width = cw * dpr;
+    canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resizeCanvas();
+  addEventListener('resize', resizeCanvas);
+
+  let mx = 0, my = 0;
+  addEventListener('pointermove', (e) => {
+    mx = (e.clientX / innerWidth - 0.5) * 0.6;
+    my = (e.clientY / innerHeight - 0.5) * 0.4;
+  });
+
+  let start = performance.now();
+  const render = (now) => {
+    const t = (now - start) * 0.001;
+    drawWaves(t);
+
+    ctx.clearRect(0, 0, cw, ch);
+    const isTall = document.documentElement.classList.contains('tall');
+    const targetX = current === 1 ? cw * (isTall ? 0.5 : 0.62) : cw * (isTall ? 0.5 : 0.36);
+    const cy = isTall ? ch * 0.32 : ch * 0.47;
+    const radius = Math.min(cw, ch) * (isTall ? 0.28 : 0.34);
+
+    // Sahna o'zgarganda silliq siljish
+    render.cx = render.cx == null ? targetX : render.cx + (targetX - render.cx) * 0.06;
+
+    const rotY = t * 0.22 + mx;
+    const rotX = 0.25 + my + Math.sin(t * 0.35) * 0.1;
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const breathe = 1 + Math.sin(t * 1.4 + p.phase) * 0.06;
+      const rad = radius * p.r * breathe;
+
+      let x = rad * Math.sin(p.phi) * Math.cos(p.theta);
+      let y = rad * Math.cos(p.phi);
+      let z = rad * Math.sin(p.phi) * Math.sin(p.theta);
+
+      // Y o'qi bo'ylab aylanish
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      // X o'qi bo'ylab aylanish
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const scale = 600 / (600 + z2);
+      const px = render.cx + x1 * scale;
+      const py = cy + y2 * scale;
+      const alpha = Math.max(0.12, Math.min(0.85, (scale - 0.55) * 1.3));
+
+      ctx.beginPath();
+      ctx.arc(px, py, p.size * scale, 0, Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0
+        ? `rgba(255, 255, 255, ${alpha})`
+        : `rgba(20, 68, 43, ${alpha * 0.72})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(render);
+  };
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
